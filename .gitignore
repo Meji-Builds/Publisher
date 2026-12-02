@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Secrets and local data
+.env
+*.env.local
+data/
+brain/data/
+
+# Node / Expo
+node_modules/
+mobile/.expo/
+mobile/android/
+mobile/ios/
+mobile/dist/
+*.apk
+*.aab
+*.keystore
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
