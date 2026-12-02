@@ -176,6 +176,14 @@ def cmd_tick(args: argparse.Namespace) -> None:
     asyncio.run(run())
 
 
+def cmd_backup(args: argparse.Namespace) -> None:
+    async def run():
+        ash = _ash()
+        print(f"backup written: {ash.scheduler.backup()}")
+        await ash.aclose()
+    asyncio.run(run())
+
+
 def cmd_status(args: argparse.Namespace) -> None:
     async def run():
         ash = _ash()
@@ -213,6 +221,7 @@ def main(argv: list[str] | None = None) -> None:
 
     sub.add_parser("extract", help="run the memory extractor once").set_defaults(fn=cmd_extract)
     sub.add_parser("tick", help="run the scheduler once").set_defaults(fn=cmd_tick)
+    sub.add_parser("backup", help="copy the database to data/backups (keeps 7)").set_defaults(fn=cmd_backup)
     sub.add_parser("status", help="show configuration and memory stats").set_defaults(fn=cmd_status)
 
     args = p.parse_args(argv)

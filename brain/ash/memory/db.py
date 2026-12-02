@@ -158,6 +158,16 @@ class Database:
             (key, str(value)),
         )
 
+    def backup(self, dest: Path | str) -> Path:
+        """Consistent copy of the live database (content stays encrypted)."""
+        dest = Path(dest)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        target = sqlite3.connect(str(dest))
+        with self._lock:
+            self._conn.backup(target)
+        target.close()
+        return dest
+
     def close(self) -> None:
         with self._lock:
             self._conn.close()

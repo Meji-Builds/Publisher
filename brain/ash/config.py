@@ -62,6 +62,9 @@ class Settings(BaseSettings):
     briefing_time: str = "08:00"  # local time, "" to disable
     scheduler_interval_seconds: float = 30.0
     extractor_interval_seconds: float = 120.0
+    # Daily database backups kept in data_dir/backups. 0 = off (default), because a backup keeps
+    # forgotten and expired items until it rotates out.
+    backup_keep: int = 0
     max_tool_rounds: int = 6
     history_turns: int = 12
 

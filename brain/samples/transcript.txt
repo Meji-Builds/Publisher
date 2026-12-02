@@ -1,0 +1,8 @@
+# Typed test transcript for milestone 3: `ash ingest samples/transcript.txt --extract`
+# One utterance per line. Names inside the text are what the extractor works from.
+Tunde: I'll send you the signed contract by Friday evening.
+Meji: Great, and I promised Ada I'd review her pitch deck before Thursday.
+Ada: My flight to Abuja lands at 3pm on Sunday.
+Kemi: Between us, I'm interviewing at another company next week. Don't tell anyone.
+Meji: Bisi's birthday is on the 4th of March, she loves books.
+Tunde: Also remind Meji the generator needs servicing at the end of the month.

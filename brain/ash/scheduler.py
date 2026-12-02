@@ -147,6 +147,19 @@ class Scheduler:
         self.ash.db.set_kv("briefing_day", today)
         return await self.ash.notifier.send("briefing", "Good morning", await self.ash.orchestrator.briefing())
 
+    def backup(self, keep: int | None = None):
+        """Daily copy of the database into data_dir/backups, keeping the last `keep`.
+
+        Note: buffer lines older than 7 days are deleted from the live database, but may survive
+        in a backup for up to `keep` more days. Backups need ASH_MASTER_KEY to read.
+        """
+        keep = keep or self.ash.settings.backup_keep or 7
+        folder = self.ash.settings.data_dir / "backups"
+        dest = self.ash.db.backup(folder / f"ash-{datetime.now(self.ash.tz):%Y%m%d-%H%M}.db")
+        for old in sorted(folder.glob("ash-*.db"))[:-keep]:
+            old.unlink()
+        return dest
+
     # ------------------------------------------------------------ loop
     async def tick(self) -> dict:
         out: dict = {}
@@ -157,6 +170,10 @@ class Scheduler:
             self._last_extract = time.time()
             r = await self.ash.extractor.run()
             out["extracted_lines"] = r.lines
+        last_backup = float(self.ash.db.get_kv("backup_ts", "0"))
+        if self.ash.settings.backup_keep > 0 and time.time() - last_backup > 86400:
+            self.ash.db.set_kv("backup_ts", time.time())
+            out["backup"] = str(self.backup())
         last_review = float(self.ash.db.get_kv("people_review_ts", "0"))
         if time.time() - last_review > 86400:
             self.ash.db.set_kv("people_review_ts", time.time())

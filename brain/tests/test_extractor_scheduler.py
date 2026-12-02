@@ -110,3 +110,15 @@ def test_vault_token_single_use(ash):
     ch2 = va.challenge()
     with pytest.raises(VaultAuthError):
         va.unlock(ch2, VaultAuth.proof_for("wrong", ch2))
+
+
+async def test_backup_keeps_last_seven(ash):
+    import sqlite3
+    folder = ash.settings.data_dir / "backups"
+    folder.mkdir()
+    for i in range(9):
+        (folder / f"ash-2020010{i}-0000.db").write_bytes(b"")
+    dest = ash.scheduler.backup()
+    files = sorted(folder.glob("ash-*.db"))
+    assert len(files) == 7 and dest in files
+    assert sqlite3.connect(dest).execute("SELECT COUNT(*) FROM records").fetchone()[0] == 0

@@ -29,6 +29,4 @@ def detect_mood(text: str, hint: str | None = None) -> str:
     for mood, pat in _PATTERNS:
         if re.search(pat, t):
             return mood
-    if len(t.split()) <= 4 and not t.endswith("?"):
-        return "rushed"
     return "neutral"
