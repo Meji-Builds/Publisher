@@ -71,10 +71,13 @@ class Record:
             due = ""
             if self.due_ts:
                 due = " (due " + datetime.fromtimestamp(self.due_ts, tz).strftime("%a %d %b %H:%M") + ")"
+            state = "" if self.status in (None, "open") else f" [{self.status}]"
+            if d.get("kind") == "reminder":
+                return f"Reminder: {d.get('what', '')}{due}{state}"
             owner = "I" if d.get("owner") == "me" else d.get("owner", "someone")
             to = d.get("to") or ""
             to_txt = "" if not to else (" to me" if to == "me" else f" to {to}")
-            return f"{owner} promised{to_txt}: {d.get('what', '')}{due} [{self.status}]"
+            return f"{owner} promised{to_txt}: {d.get('what', '')}{due}{state}"
         if self.kind == "event":
             people = ", ".join(d.get("people") or [])
             when = f" on {d['when']}" if d.get("when") else ""

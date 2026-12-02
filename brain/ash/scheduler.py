@@ -138,7 +138,8 @@ class Scheduler:
             return None
         now_local = now_local or local_now(self.ash.tz)
         h, m = (int(x) for x in s.briefing_time.split(":"))
-        if (now_local.hour, now_local.minute) < (h, m):
+        minutes = now_local.hour * 60 + now_local.minute - (h * 60 + m)
+        if not 0 <= minutes <= 180:  # only in the 3 hours after briefing time; no "good morning" at night
             return None
         today = now_local.date().isoformat()
         if self.ash.db.get_kv("briefing_day") == today:
