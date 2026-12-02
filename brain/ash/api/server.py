@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 import hmac
+import io
 import logging
 import time
+import wave
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -37,6 +41,14 @@ class HeardIn(BaseModel):
     text: str = Field(max_length=4000)
     session_id: str = "default"
     mode: str = "passive"
+    wake: bool = False
+
+
+class PcmIn(BaseModel):
+    pcm_b64: str
+    sample_rate: int = Field(default=16000, ge=8000, le=48000)
+    mode: str = "passive"
+    session_id: str = "android"
     wake: bool = False
 
 
@@ -152,6 +164,30 @@ def create_app(settings: Settings | None = None, ash: Ash | None = None, *, run_
         except STTUnavailable as exc:
             raise HTTPException(503, f"speech-to-text unavailable: {exc}")
         out = await ash.hear(text, session_id, mode, wake, mood)
+        out["stt"] = how
+        return out
+
+    @app.post("/audio/pcm", dependencies=[A])
+    async def audio_pcm(body: PcmIn):
+        """Raw 16-bit mono PCM (base64) from the phone's passive listener. Wrapped as WAV here."""
+        try:
+            pcm = base64.b64decode(body.pcm_b64, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(400, "pcm_b64 is not valid base64")
+        if not pcm or len(pcm) > MAX_AUDIO_BYTES:
+            raise HTTPException(413 if pcm else 400, "audio empty or too large")
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(body.sample_rate)
+            w.writeframes(pcm)
+        ash = get_ash()
+        try:
+            text, how = await ash.stt.transcribe(buf.getvalue(), "segment.wav", body.mode)
+        except STTUnavailable as exc:
+            raise HTTPException(503, f"speech-to-text unavailable: {exc}")
+        out = await ash.hear(text, body.session_id, body.mode, body.wake)
         out["stt"] = how
         return out
 

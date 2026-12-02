@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "ASH",
+    "slug": "ash",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0e1116",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0e1116"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.mejibuilds.ash"
+    },
+    "android": {
+      "package": "com.mejibuilds.ash",
+      "adaptiveIcon": {
+        "backgroundColor": "#0e1116",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SEND_SMS",
+        "android.permission.READ_CONTACTS",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "ASH listens when you talk to her, and in passive mode when you turn it on.",
+          "enableBackgroundRecording": true
+        }
+      ],
+      "expo-notifications",
+      "expo-secure-store",
+      "expo-local-authentication",
+      [
+        "expo-contacts",
+        { "contactsPermission": "ASH uses your contacts so 'text Tunde' reaches the right Tunde." }
+      ],
+      "expo-dev-client"
+    ],
+    "extra": {
+      "eas": {}
+    }
+  }
+}

@@ -78,3 +78,21 @@ def test_websocket_rejects_bad_token(client):
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect("/ws?token=bad") as ws:
             ws.receive_json()
+
+
+def test_pcm_endpoint_wraps_wav(client, monkeypatch):
+    import base64
+
+    seen = {}
+
+    async def fake_transcribe(audio, filename, mode):
+        seen["head"], seen["mode"] = audio[:4], mode
+        return "Tunde, pass the salt", "groq"
+
+    monkeypatch.setattr(client.ash.stt, "transcribe", fake_transcribe)
+    pcm = base64.b64encode(b"\x00\x01" * 1600).decode()
+    r = client.post("/audio/pcm", json={"pcm_b64": pcm, "mode": "passive"}, headers=H)
+    assert r.status_code == 200
+    assert seen == {"head": b"RIFF", "mode": "passive"}
+    assert r.json()["replied"] is False
+    assert client.post("/audio/pcm", json={"pcm_b64": "%%%"}, headers=H).status_code == 400
